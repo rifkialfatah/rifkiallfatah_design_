@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import KartuDesain from './KartuDesain';
+import { filterDesain, getDaftarKategori } from "../../utils/designUtils.js";
 
 import poster1 from '../poster 1.png';
 import poster2 from '../poster 2.png';

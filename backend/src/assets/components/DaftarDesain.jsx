@@ -41,26 +41,15 @@ function DaftarDesain({ daftarDesain, onHapus }) {
       : dataDesainAwal;
 
   const daftarKategori = useMemo(
-    () => [
-      'Semua',
-      ...new Set(
-        dataYangDitampilkan.map((desain) => desain.kategori)
-      ),
-    ],
+    () => getDaftarKategori(dataYangDitampilkan),
     [dataYangDitampilkan]
   );
 
-  const hasilFilter = dataYangDitampilkan.filter((desain) => {
-    const cocokNama = desain.nama
-      .toLowerCase()
-      .includes(kataKunci.toLowerCase());
-
-    const cocokKategori =
-      kategoriAktif === 'Semua' ||
-      desain.kategori === kategoriAktif;
-
-    return cocokNama && cocokKategori;
-  });
+  const hasilFilter = filterDesain(
+    dataYangDitampilkan,
+    kataKunci,
+    kategoriAktif
+  );
 
   const handleHapus = (id) => {
     if (onHapus) {
