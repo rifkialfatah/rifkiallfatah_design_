@@ -1,40 +1,46 @@
+
 import { useEffect, useState } from 'react';
 import './InspirasiDesain.css';
+
+const API_URL =
+  'https://rifkialfatahdesign-production.up.railway.app';
 
 function InspirasiDesain() {
   const [daftarInspirasi, setDaftarInspirasi] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [percobaan, setPercobaan] = useState(0);
 
   const ambilDataInspirasi = async () => {
     setLoading(true);
     setError('');
 
     try {
-      const response = await fetch(
-       'https://jsonplaceholder.typicode.com/posts'
-      );
+      const response = await fetch(`${API_URL}/designs`);
 
       if (!response.ok) {
-        throw new Error('Gagal mengambil data dari server.');
+        throw new Error(`HTTP Error: ${response.status}`);
       }
 
       const data = await response.json();
 
+      if (!Array.isArray(data)) {
+        throw new Error('Data inspirasi tidak valid.');
+      }
+
       setDaftarInspirasi(data);
     } catch (err) {
-      setError(err.message || 'Terjadi kesalahan saat mengambil data.');
-      setDaftarInspirasi([]);
+      console.error(err);
+      setError(err.message || 'Gagal mengambil data inspirasi.');
     } finally {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     ambilDataInspirasi();
-  }, [percobaan]);
+  }, []);
 
-   return (
+  return (
     <section className="inspirasi-section" id="inspirasi">
       <div className="inspirasi-heading">
         <span className="inspirasi-label">DESIGN RESOURCES</span>
@@ -56,11 +62,7 @@ function InspirasiDesain() {
         <div className="inspirasi-status error-status">
           <h3>Oops! Terjadi Kesalahan</h3>
           <p>{error}</p>
-
-          <button
-            type="button"
-            onClick={() => setPercobaan((prev) => prev + 1)}
-          >
+          <button type="button" onClick={ambilDataInspirasi}>
             Coba Lagi
           </button>
         </div>
@@ -73,23 +75,37 @@ function InspirasiDesain() {
             Data berhasil dimuat!
           </div>
 
-          <div className="inspirasi-grid">
-            {daftarInspirasi.map((item) => (
-              <article className="inspirasi-card" key={item.id}>
-                <div className="inspirasi-number">
-                  #{String(item.id).padStart(2, '0')}
-                </div>
+          {daftarInspirasi.length === 0 ? (
+            <div className="inspirasi-status">
+              <p>Belum ada data inspirasi desain.</p>
+            </div>
+          ) : (
+            <div className="inspirasi-grid">
+              {daftarInspirasi.map((item) => (
+                <article className="inspirasi-card" key={item.id}>
+                  <div className="inspirasi-number">
+                    #{String(item.id).slice(0, 8)}
+                  </div>
 
-                <div className="inspirasi-card-content">
-                  <span>DESIGN INSPIRATION</span>
+                  {item.imageUrl && (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="inspirasi-image"
+                    />
+                  )}
 
-                  <h3>{item.title}</h3>
-
-                  <p>{item.body}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="inspirasi-card-content">
+                    <span>
+                      {item.category || 'DESIGN INSPIRATION'}
+                    </span>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>
@@ -97,4 +113,3 @@ function InspirasiDesain() {
 }
 
 export default InspirasiDesain;
-
